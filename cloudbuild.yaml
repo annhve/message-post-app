@@ -1,0 +1,23 @@
+steps:
+  - name: 'gcr.io/cloud-builders/mvn'
+    args: ['clean', 'package']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'europe-west1-docker.pkg.dev/crystalloids-candidates/message-post-app-repo/message-post-app', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'europe-west1-docker.pkg.dev/crystalloids-candidates/message-post-app-repo/message-post-app']
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - run
+      - deploy
+      - message-post-app
+      - --image=europe-west1-docker.pkg.dev/crystalloids-candidates/message-post-app-repo/message-post-app
+      - --platform=managed
+      - --region=europe-west1
+      - --allow-unauthenticated
+
+images:
+  - 'europe-west1-docker.pkg.dev/crystalloids-candidates/message-post-app-repo/message-post-app'
